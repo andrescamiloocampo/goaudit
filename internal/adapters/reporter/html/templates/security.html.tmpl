@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; background: #1a1a2e; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 8px 8px 0 0; }
+        header h1 { font-size: 24px; margin-bottom: 10px; }
+        .meta { font-size: 14px; opacity: 0.9; }
+        .summary { display: flex; gap: 20px; padding: 20px 30px; background: #0f0f1a; border-bottom: 1px solid #333; }
+        .summary-item { text-align: center; }
+        .summary-item .count { font-size: 32px; font-weight: bold; }
+        .summary-item .label { font-size: 12px; text-transform: uppercase; color: #888; }
+        .critical .count { color: #ff4757; }
+        .high .count { color: #ff6b35; }
+        .medium .count { color: #ffa502; }
+        .low .count { color: #2ed573; }
+        .info .count { color: #7bed9f; }
+        .content { padding: 30px; background: #fafafa; }
+        h2 { margin-bottom: 20px; color: #1a1a2e; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #1a1a2e; color: white; cursor: pointer; }
+        th:hover { background: #2d2d44; }
+        tr:hover { background: #f0f4ff; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white; }
+        .badge-critical { background: linear-gradient(135deg, #ff4757, #ff6b81); }
+        .badge-high { background: linear-gradient(135deg, #ff6b35, #ffa502); }
+        .badge-medium { background: linear-gradient(135deg, #ffa502, #ffcc00); color: #333; }
+        .badge-low { background: linear-gradient(135deg, #2ed573, #7bed9f); color: #333; }
+        .badge-info { background: linear-gradient(135deg, #57606f, #747d8c); }
+        .snippet { background: #1a1a2e; color: #a8e6cf; padding: 10px; border-radius: 4px; font-family: 'Monaco', 'Menlo', monospace; font-size: 12px; overflow-x: auto; white-space: pre; }
+        .finding-details { margin-top: 10px; }
+        .file-path { font-family: monospace; color: #666; font-size: 12px; }
+        .suggestion { background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px; margin-top: 10px; border-radius: 0 4px 4px 0; }
+        .category { font-size: 11px; text-transform: uppercase; color: #667eea; font-weight: bold; }
+        .cwe-badge { display: inline-block; background: #764ba2; color: white; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-family: monospace; margin-left: 8px; }
+        .filter-bar { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+        .filter-bar select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; }
+        footer { text-align: center; padding: 20px; color: #666; font-size: 12px; border-top: 1px solid #ddd; background: #f8f9fa; }
+        .owasp-header { display: flex; align-items: center; gap: 10px; }
+        .owasp-logo { width: 40px; height: 40px; background: white; border-radius: 8px; padding: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="owasp-header">
+                <h1>{{.Title}}</h1>
+            </div>
+            <div class="meta">
+                <span>Standard: {{.Standard}}</span> | 
+                <span>Target: {{.TargetPath}}</span> | 
+                <span>Generated: {{.Timestamp.Format "2006-01-02 15:04:05"}}</span>
+            </div>
+        </header>
+        
+        <div class="summary">
+            <div class="summary-item critical">
+                <div class="count">{{.Summary.Critical}}</div>
+                <div class="label">Critical</div>
+            </div>
+            <div class="summary-item high">
+                <div class="count">{{.Summary.High}}</div>
+                <div class="label">High</div>
+            </div>
+            <div class="summary-item medium">
+                <div class="count">{{.Summary.Medium}}</div>
+                <div class="label">Medium</div>
+            </div>
+            <div class="summary-item low">
+                <div class="count">{{.Summary.Low}}</div>
+                <div class="label">Low</div>
+            </div>
+            <div class="summary-item info">
+                <div class="count">{{.Summary.Info}}</div>
+                <div class="label">Info</div>
+            </div>
+            <div class="summary-item">
+                <div class="count">{{.Summary.Total}}</div>
+                <div class="label">Total</div>
+            </div>
+        </div>
+
+        <div class="content">
+            {{range .Sections}}
+            <h2>{{.Title}}</h2>
+            
+            <div class="filter-bar">
+                <label>Filter by severity:</label>
+                <select id="severityFilter" onchange="filterTable()">
+                    <option value="all">All</option>
+                    <option value="CRITICAL">Critical</option>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                    <option value="INFO">Info</option>
+                </select>
+            </div>
+
+            <table id="findingsTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)">Severity</th>
+                        <th onclick="sortTable(1)">Rule</th>
+                        <th onclick="sortTable(2)">Category</th>
+                        <th onclick="sortTable(3)">File</th>
+                        <th onclick="sortTable(4)">Line</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Findings}}
+                    <tr data-severity="{{.Severity}}">
+                        <td><span class="badge badge-{{.Severity | toLower}}">{{.Severity}}</span></td>
+                        <td>
+                            <strong>{{.Title}}</strong>
+                            <span class="cwe-badge">{{if .CWE}}{{.CWE}}{{else}}{{.RuleID}}{{end}}</span>
+                            <div class="finding-details">
+                                <p>{{.Description}}</p>
+                                <div class="snippet">{{.Snippet}}</div>
+                                <div class="suggestion"><strong>Recommendation:</strong> {{.Suggestion}}</div>
+                            </div>
+                        </td>
+                        <td><span class="category">{{.Category}}</span></td>
+                        <td class="file-path">{{.File}}</td>
+                        <td>{{.Line}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+            {{end}}
+        </div>
+
+        <footer>
+            Generated by goaudit - OWASP Security Audit Tool
+        </footer>
+    </div>
+
+    <script>
+        function filterTable() {
+            var filter = document.getElementById('severityFilter').value;
+            var rows = document.querySelectorAll('#findingsTable tbody tr');
+            rows.forEach(function(row) {
+                if (filter === 'all' || row.getAttribute('data-severity') === filter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function sortTable(n) {
+            var table = document.getElementById('findingsTable');
+            var rows = Array.from(table.querySelectorAll('tbody tr'));
+            var asc = table.getAttribute('data-sort-asc') !== 'false';
+            
+            rows.sort(function(a, b) {
+                var aVal = a.cells[n].textContent.trim();
+                var bVal = b.cells[n].textContent.trim();
+                return asc ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+            });
+            
+            rows.forEach(function(row) {
+                table.querySelector('tbody').appendChild(row);
+            });
+            
+            table.setAttribute('data-sort-asc', !asc);
+        }
+    </script>
+</body>
+</html>

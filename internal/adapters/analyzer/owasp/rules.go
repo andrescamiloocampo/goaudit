@@ -1,0 +1,258 @@
+package owasp
+
+import "github.com/org/goaudit/internal/domain"
+
+type RuleConfig struct {
+	ID          string
+	Name        string
+	Pattern     string
+	Severity    domain.Severity
+	Category    string
+	CWE         string
+	Description string
+	Suggestion  string
+}
+
+var SeverityMapping = map[string]domain.Severity{
+	"A01": domain.SeverityCritical,
+	"A02": domain.SeverityCritical,
+	"A03": domain.SeverityHigh,
+	"A04": domain.SeverityHigh,
+	"A05": domain.SeverityMedium,
+	"A06": domain.SeverityMedium,
+	"A07": domain.SeverityMedium,
+	"A08": domain.SeverityLow,
+	"A09": domain.SeverityLow,
+	"A10": domain.SeverityLow,
+}
+
+var OWASPRules = []RuleConfig{
+	{
+		ID:          "A01-2021-1",
+		Name:        "A01:2021 - Broken Access Control",
+		Pattern:     `(?i)(public|protected)\s+(static)?\s*(final)?\s*\w+\s+\w+\s*=\s*[^;]+`,
+		Severity:    domain.SeverityCritical,
+		Category:    "BrokenAccessControl",
+		CWE:         "CWE-284",
+		Description: "Insecure direct object reference (IDOR) pattern detected",
+		Suggestion:  "Implement proper authorization checks and validate user input",
+	},
+	{
+		ID:          "A01-2021-2",
+		Name:        "A01:2021 - Broken Access Control",
+		Pattern:     `(?i)(hasRole|hasPermission|isAuthorized|checkPermission)\s*\(`,
+		Severity:    domain.SeverityCritical,
+		Category:    "BrokenAccessControl",
+		CWE:         "CWE-284",
+		Description: "Missing or incomplete authorization check",
+		Suggestion:  "Ensure all access control checks are properly implemented",
+	},
+	{
+		ID:          "A02-2021-1",
+		Name:        "A02:2021 - Cryptographic Failures",
+		Pattern:     `(?i)(password|passwd|pwd|secret|apikey|token|private.key)\s*=\s*["'][^"']+["']`,
+		Severity:    domain.SeverityCritical,
+		Category:    "CryptographicFailures",
+		CWE:         "CWE-259",
+		Description: "Hardcoded credentials detected",
+		Suggestion:  "Use environment variables or secure credential management systems",
+	},
+	{
+		ID:          "A02-2021-2",
+		Name:        "A02:2021 - Cryptographic Failures",
+		Pattern:     `(?i)(DES|MD5|RC4|SHA1)\s*\.`,
+		Severity:    domain.SeverityCritical,
+		Category:    "CryptographicFailures",
+		CWE:         "CWE-327",
+		Description: "Weak cryptographic algorithm detected",
+		Suggestion:  "Use AES-256, SHA-256, or stronger algorithms",
+	},
+	{
+		ID:          "A02-2021-3",
+		Name:        "A02:2021 - Cryptographic Failures",
+		Pattern:     `(?i)Cipher\.getInstance\s*\(\s*["'](DES|MD5|RC4|3DES|TDES)`,
+		Severity:    domain.SeverityCritical,
+		Category:    "CryptographicFailures",
+		CWE:         "CWE-327",
+		Description: "Weak cipher configuration detected",
+		Suggestion:  "Use strong cipher configurations like AES/GCM",
+	},
+	{
+		ID:          "A02-2021-4",
+		Name:        "A02:2021 - Cryptographic Failures",
+		Pattern:     `(?i)new\s+SecretKeySpec\s*\(\s*["']`,
+		Severity:    domain.SeverityCritical,
+		Category:    "CryptographicFailures",
+		CWE:         "CWE-321",
+		Description: "Hardcoded cryptographic key detected",
+		Suggestion:  "Use secure key management systems for cryptographic keys",
+	},
+	{
+		ID:          "A03-2021-1",
+		Name:        "A03:2021 - Injection",
+		Pattern:     `(?i)(executeQuery|createStatement|prepareStatement)\s*\(\s*["'].*\+`,
+		Severity:    domain.SeverityHigh,
+		Category:    "Injection",
+		CWE:         "CWE-89",
+		Description: "Potential SQL injection vulnerability",
+		Suggestion:  "Use parameterized queries or prepared statements",
+	},
+	{
+		ID:          "A03-2021-2",
+		Name:        "A03:2021 - Injection",
+		Pattern:     `(?i)(exec|runtime|processBuilder)\s*\(`,
+		Severity:    domain.SeverityHigh,
+		Category:    "Injection",
+		CWE:         "CWE-78",
+		Description: "Potential command injection vulnerability",
+		Suggestion:  "Avoid executing untrusted input; use allowlists",
+	},
+	{
+		ID:          "A03-2021-3",
+		Name:        "A03:2021 - Injection",
+		Pattern:     `(?i)(EL|jstl)\s*\.\s*\$\{`,
+		Severity:    domain.SeverityHigh,
+		Category:    "Injection",
+		CWE:         "CWE-917",
+		Description: "Expression Language injection detected",
+		Suggestion:  "Sanitize and validate all user input before evaluation",
+	},
+	{
+		ID:          "A04-2021-1",
+		Name:        "A04:2021 - Insecure Design",
+		Pattern:     `(?i)(new\s+URL|HttpURLConnection|URLConnection)\s*\([^)]*http`,
+		Severity:    domain.SeverityHigh,
+		Category:    "InsecureDesign",
+		CWE:         "CWE-912",
+		Description: "Insecure URL connection detected",
+		Suggestion:  "Validate all URLs and use secure protocols (HTTPS)",
+	},
+	{
+		ID:          "A04-2021-2",
+		Name:        "A04:2021 - Insecure Design",
+		Pattern:     `(?i)ObjectInputStream\s*\(`,
+		Severity:    domain.SeverityHigh,
+		Category:    "InsecureDesign",
+		CWE:         "CWE-502",
+		Description: "Insecure deserialization detected",
+		Suggestion:  "Use JSON or other safe serialization formats",
+	},
+	{
+		ID:          "A05-2021-1",
+		Name:        "A05:2021 - Security Misconfiguration",
+		Pattern:     `(?i)(web\.xml|application\.properties|application\.yml)\s*:`,
+		Severity:    domain.SeverityMedium,
+		Category:    "SecurityMisconfiguration",
+		CWE:         "CWE-11",
+		Description: "Configuration file detected - verify secure settings",
+		Suggestion:  "Review configuration for security-sensitive settings",
+	},
+	{
+		ID:          "A05-2021-2",
+		Name:        "A05:2021 - Security Misconfiguration",
+		Pattern:     `(?i)(setCustomAuthenticationEntry|security\.config|security\.chain)`,
+		Severity:    domain.SeverityMedium,
+		Category:    "SecurityMisconfiguration",
+		CWE:         "CWE-295",
+		Description: "Missing SSL/TLS verification configuration",
+		Suggestion:  "Ensure SSL/TLS verification is properly enabled",
+	},
+	{
+		ID:          "A06-2021-1",
+		Name:        "A06:2021 - Vulnerable Components",
+		Pattern:     `(?i)(commons-collections|commons-beanutils|groovy-all|jackson-databind)`,
+		Severity:    domain.SeverityMedium,
+		Category:    "VulnerableComponents",
+		CWE:         "CWE-1104",
+		Description: "Known vulnerable library detected",
+		Suggestion:  "Update to latest secure versions of dependencies",
+	},
+	{
+		ID:          "A07-2021-1",
+		Name:        "A07:2021 - Auth Failures",
+		Pattern:     `(?i)(login|authenticate|signIn)\s*\([^)]*\)\s*\{\s*\}`,
+		Severity:    domain.SeverityMedium,
+		Category:    "IdentificationAuthentication",
+		CWE:         "CWE-287",
+		Description: "Empty authentication method detected",
+		Suggestion:  "Implement proper authentication logic",
+	},
+	{
+		ID:          "A07-2021-2",
+		Name:        "A07:2021 - Auth Failures",
+		Pattern:     `(?i)(session|Session)\s*\.\s*(setMaxAge|setAttribute)`,
+		Severity:    domain.SeverityMedium,
+		Category:    "IdentificationAuthentication",
+		CWE:         "CWE-613",
+		Description: "Insecure session configuration",
+		Suggestion:  "Use secure session settings with httpOnly and secure flags",
+	},
+	{
+		ID:          "A08-2021-1",
+		Name:        "A08:2021 - Integrity Failures",
+		Pattern:     `(?i)(Runtime\.getRuntime|ProcessBuilder)\s*\(\s*["'].*wget|curl|bash|sh`,
+		Severity:    domain.SeverityLow,
+		Category:    "SoftwareIntegrity",
+		CWE:         "CWE-494",
+		Description: "Potential download and execute pattern",
+		Suggestion:  "Avoid downloading and executing untrusted code",
+	},
+	{
+		ID:          "A08-2021-2",
+		Name:        "A08:2021 - Integrity Failures",
+		Pattern:     `(?i)(ClassLoader|URLClassLoader)\s*\.`,
+		Severity:    domain.SeverityLow,
+		Category:    "SoftwareIntegrity",
+		CWE:         "CWE-470",
+		Description: "Dynamic class loading detected",
+		Suggestion:  "Validate and restrict class loading sources",
+	},
+	{
+		ID:          "A09-2021-1",
+		Name:        "A09:2021 - Logging Failures",
+		Pattern:     `(?i)System\.(out|err)\.(print|println)`,
+		Severity:    domain.SeverityLow,
+		Category:    "SecurityLogging",
+		CWE:         "CWE-117",
+		Description: "System.out usage instead of proper logging",
+		Suggestion:  "Use proper logging frameworks with structured logging",
+	},
+	{
+		ID:          "A09-2021-2",
+		Name:        "A09:2021 - Logging Failures",
+		Pattern:     `(?i)(log|logger)\s*\.(info|debug|warn|error)\s*\([^)]*(password|secret|token|key)`,
+		Severity:    domain.SeverityLow,
+		Category:    "SecurityLogging",
+		CWE:         "CWE-532",
+		Description: "Sensitive data may be logged",
+		Suggestion:  "Ensure sensitive data is masked in logs",
+	},
+	{
+		ID:          "A10-2021-1",
+		Name:        "A10:2021 - SSRF",
+		Pattern:     `(?i)(new\s+URL|HttpClient|OkHttpClient|RestTemplate)\s*\([^)]*user`,
+		Severity:    domain.SeverityLow,
+		Category:    "SSRF",
+		CWE:         "CWE-918",
+		Description: "Potential SSRF - user input in URL",
+		Suggestion:  "Validate and sanitize all URLs from user input",
+	},
+	{
+		ID:          "A10-2021-2",
+		Name:        "A10:2021 - SSRF",
+		Pattern:     `(?i)(openConnection|openStream|getInputStream)\s*\(`,
+		Severity:    domain.SeverityLow,
+		Category:    "SSRF",
+		CWE:         "CWE-918",
+		Description: "URL connection without validation",
+		Suggestion:  "Validate all URLs against allowlists",
+	},
+}
+
+func GetRulesByCategory() map[string][]RuleConfig {
+	categoryMap := make(map[string][]RuleConfig)
+	for _, rule := range OWASPRules {
+		categoryMap[rule.Category] = append(categoryMap[rule.Category], rule)
+	}
+	return categoryMap
+}
